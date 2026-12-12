@@ -1,0 +1,701 @@
+====================================================================================================
+CANCER SIMULATION: FOUR-ADDITIONS SANDBOX FINDINGS
+Cause-tagged dormancy, supply-cut and active-removal clearing rules,
+spatial frontier dynamics, and a 1/f neutral baseline
+====================================================================================================
+
+Speculative modeling only; no clinical claims. No medical advice.
+
+Status: sandbox test results and proposals. The engine was copied into a separate
+sandbox folder; the main model, its parameters and all earlier results were not
+changed. Nothing in this paper is adopted into the main model without explicit
+go-ahead.
+
+Sources: RESULTS_SUMMARY.md, README_PLAIN.md, data/results.json,
+data/arm_summary.csv, data/paired_vs_base.csv, data/universal_decomposition.csv,
+params/arms.json, params/interpretation.md and code/additions.py of the
+four-additions sandbox. Every table below is generated directly from the CSV and
+JSON files, so the values match those files exactly.
+
+CONTENTS
+  Abstract
+  1. Plain-language summary
+  2. Background and questions
+  3. Methods
+  4. The four additions
+  5. Results by arm
+  6. Cause-tagged dormancy
+  7. Paired differences versus BASE
+  8. Universal Decomposition
+  9. Spatial frontier dynamics
+ 10. 1/f neutral baseline
+ 11. Batching-artifact check
+ 12. Parameters
+ 13. Reading the results (sandbox proposals, not adopted)
+ 14. Caveats and limitations
+ 15. Reproducibility
+ 16. Glossary
+  Appendix A. Paired differences: seed-half values
+  Appendix B. Arm definitions
+
+
+====================================================================================================
+ABSTRACT
+====================================================================================================
+
+Four additions were tested in a sandbox copy of the bio-grounded 3D metastasis
+ecosystem model used in the forward combined run: (1) cause-tagged dormancy,
+(2) supply-cut and active-removal clearing rules run beside the hold rule S*,
+(3) spatial frontier growth, and (4) a 1/f neutral-drift baseline with a
+batching-artifact check. Design: paired seeds, 1,200 paired tanks per arm,
+11 arms. With all additions off, the sandbox reproduced the forward run tank by
+tank (BASE and SSTAR: 100% identical overt, dormant and cleared outcomes over
+1,200 tanks).
+
+Main findings:
+  * Cause tags. At BASE, dormant cell-months were tagged 58.6% cell-cycle
+    arrest, 21.4% supply and 20.0% immune. Arrest-tagged cells are most of what
+    remains in every arm. Tags change no outcome by themselves.
+  * Holding versus clearing. S* alone lowered overt disease by 19.50 points
+    (to 0.00%, stuck) but fully cleared only +0.50 [-0.83, +1.83] points
+    (not stuck), while the reservoir grew +3.83 points (stuck): containment,
+    not clearance. Active removal alone cleared +1.75 [+1.01, +2.49] points
+    (stuck); supply-cut alone +0.42 [+0.05, +0.78] (stuck). S* + supply-cut +
+    active removal gave 0.00% overt and +4.17 [+2.60, +5.73] points fully
+    cleared (stuck), with the reservoir back at the BASE level (+0.17, not
+    stuck).
+  * Universal Decomposition R(C) = sum R(Ci) + R(I). On clearance, S* x active
+    removal has interaction R(I) = +1.08 [+0.27, +1.90] points (stuck), and
+    S* x supply-cut x active removal has R(I) = +1.50 [+0.55, +2.45] (stuck).
+    Supply-cut x removal is additive (R(I) = +0.17 [-0.23, +0.57]). The parts
+    add back exactly in all 24 rows (parts-sum error 0).
+  * Frontier growth. Overt and fully cleared outcomes were identical to BASE in
+    every paired tank (change 0.00). Dormant cells per tank fell by 0.057
+    (stuck), and the lesion-size tail became heavier (Hill alpha 0.422 vs
+    0.565).
+  * 1/f neutral baseline. Organ tropism, dormancy memory and reservoir
+    persistence differ clearly from neutral drift. The temporal spectrum of the
+    active-cell census and the well-mixed lesion-size tail do not. No arm's
+    lesion sizes follow a 1/f law. Re-running 100 BASE tanks with a different
+    task split gave identical end states in 100 of 100 tanks.
+
+Speculative modeling only; no clinical claims.
+
+
+====================================================================================================
+1. PLAIN-LANGUAGE SUMMARY
+====================================================================================================
+
+Speculative computer modeling only. No medical claims or advice. These are
+sandbox tests. Nothing was changed in the main model; each idea waits for an
+explicit go-ahead.
+
+What was done. A safe copy of the model was made (same 3D body, same 7 organs,
+same seeds as the big forward run). First the copy was checked against the
+original, and it gave exactly the same answers, tank by tank. Then the four
+ideas were added and 1,200 matched simulated tanks were run for each of 11
+setups.
+
+1. Why cells are sleeping (cause tags). Every sleeping cell now carries a label
+   for why it sleeps: not enough supply (blood and oxygen), the cell's own pause
+   button (cell-cycle arrest), or the immune system holding it down. About 59% of
+   sleeping time is the cell's own pause button, 21% supply and 20% immune. The
+   pause-button sleepers are also the hardest to get rid of.
+
+2. Holding versus clearing. The hold rule S* still stops every visible tumor
+   (0%), but it barely clears anything (+0.5 points, not reliable) and leaves
+   more sleeping cells (+3.8 points). It hides cells. Active removal (an extra
+   clean-up of sleeping cells) clears +1.75 points. Supply-cut clears +0.4. All
+   three together give 0% visible tumors and +4.2 points fully cleared [+2.6 to
+   +5.7], and the sleeping pool shrinks back to normal.
+
+   The "together is more than the sum" part (Universal Decomposition). Hold +
+   removal clears 1.1 points more than the two add up to separately. All three
+   together clear 1.5 points more. Holding cells still seems to make them easier
+   to remove. Supply-cut and removal just add up, with no bonus. The parts
+   always add back up exactly.
+
+3. Growing from the edges (frontier). Letting tumors grow only from their outer
+   edge changed tumor sizes (more very big ones) and slightly lowered sleeping
+   cells. It did not change who got a visible tumor or who was cleared, not even
+   in one matched tank.
+
+4. Is it just randomness? (1/f neutral baseline). A "nothing special is
+   happening" version was built: every cell is the same, every step is a fixed
+   chance, and organs are chosen only by blood flow.
+   - Real signals: organ preference, sleeping cells "remembering" (they are
+     about 4x likelier to wake early than late; random gives about 1.8x), and
+     the stubborn sleeping pool.
+   - Not special: the month-to-month wobble looks the same in the random
+     version (about 1/f), and so do tumor sizes in the normal model.
+   - Not a computer glitch: splitting the work up differently gave identical
+     results in 100 of 100 checks.
+
+Jargon in one line each: paired seeds = every setup sees the same simulated
+tanks. 95% CI = the range the true value very likely sits in. "stuck" = the
+effect is real in the whole set and in both halves. 1/f = a pattern where slow
+swings are bigger than fast ones.
+
+Worth adopting? Cause tags and active removal look worth adding (useful and
+reliable). Supply-cut is small. Frontier growth matters only if tumor size
+matters. Keeping the neutral baseline as a standing check is an option. Each
+choice waits for an explicit go-ahead.
+
+
+====================================================================================================
+2. BACKGROUND AND QUESTIONS
+====================================================================================================
+
+Earlier runs of this model (the inverse run and the forward combined run) found
+that the hold rule S* suppresses overt (visible) disease but leaves a dormant
+reservoir: holding contains, but does not by itself clear. The four-additions
+sandbox asks four questions on top of that framework, without adding arbitrary
+caps or limits:
+
+  Q1. Does separating dormancy by cause (supply / vascular-metabolic, internal
+      cell-cycle arrest, immune suppression) show a different picture from one
+      uniform hold state?
+  Q2. How do supply-cut and active-removal clearing rules, run alongside the
+      hold rule S*, compare overt suppression with reservoir clearance, and do
+      they interact?
+  Q3. Does confining lesion growth to the expanding patch boundary (frontier)
+      change outcomes compared with well-mixed growth?
+  Q4. Do emergent patterns of the simulation genuinely differ from neutral
+      drift (a 1/f-type null) or from batching artifacts?
+
+
+====================================================================================================
+3. METHODS
+====================================================================================================
+
+3.1 Engine
+  The forward-combined-run engine: bio-grounded 3D ecosystem, 24^3 grid,
+  7 organs, shared blood, cilia carpet, niche ledger, sponge OFF/ON, shocks and
+  joint parameter variability. It was copied unchanged into the sandbox (only
+  the path to the v4 module folder was edited in the copy).
+
+3.2 Additions layer
+  The additions live in code/additions.py as a subclass of the S* tank. With
+  all additions off it reproduces the forward run tank by tank.
+
+3.3 Preflight against the forward run
+  Compared with forward-combined-run/data/runs/FWD.pkl:
+    BASE : overt 100% / dormant 100% / cleared 100% identical over 1200 tanks
+    SSTAR: overt 100% / dormant 100% / cleared 100% identical over 1200 tanks
+
+3.4 Design
+  Paired seeds (cancer seed x 1000 + k), 120 seeds x 5 cancer types x sponge
+  OFF/ON = 1200 paired tanks per arm, 11 arms. Runtime 11.0 min on 8 workers.
+  Reconciliation failures: 0.
+
+3.5 Arms (from params/arms.json)
+  BASE                     no S*, no additions
+  SSTAR                    hold rule S*
+  SUPPLY                   supply-cut
+  REMOVE                   active removal
+  SUPPLY_REMOVE            supply-cut + active removal
+  SSTAR_SUPPLY             S* + supply-cut
+  SSTAR_REMOVE             S* + active removal
+  SSTAR_SUPPLY_REMOVE      S* + supply-cut + active removal
+  FRONTIER                 frontier growth
+  FRONTIER_SSTAR           frontier growth + S*
+  FRONTIER_SUPPLY_REMOVE   frontier growth + supply-cut + active removal
+  Cause tags are computed in every arm (they change nothing by themselves).
+
+3.6 Outcomes
+  overt_any    tank ends with any overt (visible) lesion
+  eliminated   tank is fully cleared
+  reservoir    tank ends with at least one dormant or sponge-held cell
+               (a tank can be both overt and reservoir, so the three shares do
+               not add to 100%)
+  n_dormant    dormant cells per tank at the end
+
+3.7 Statistics
+  Arm-level proportions: 95% Wilson confidence intervals. Dormant per tank:
+  95% normal CI. Paired differences versus BASE use the same seeds. "Stuck"
+  means the 95% CI excludes 0 AND both seed halves (k < n/2, k >= n/2) agree on
+  the sign. Neutral-baseline metrics: bootstrap 95% CIs over tanks.
+
+3.8 Universal Decomposition
+  Any system C decomposes into components C1..Cn plus an interaction component
+  I, so that R(C) = sum R(Ci) + R(I) exactly. Independence is the special case
+  R(I) = 0. Each component R(Ci) is the paired change versus BASE of that
+  component run alone; R(C) is the paired change of the combination; R(I) is
+  the remainder. Reports give the parts, R(I) with a 95% CI, and the
+  parts-sum check.
+
+
+====================================================================================================
+4. THE FOUR ADDITIONS
+====================================================================================================
+
+4.1 Cause-tagged dormancy
+  Every month each dormant cell gets one cause tag, SUPPLY / ARREST / IMMUNE,
+  drawn with probability proportional to three log-brakes computed from
+  inherited engine quantities:
+    SUPPLY = max(0, -ln wake_o2[o]) + ln(1 + n_dorm_o / niche_slots_o)
+             (pO2 brake + competition for niche supply)
+    ARREST = ln(1.25 / (1.25 - d))       (depth brake already in the wake hazard)
+    IMMUNE = ln(1 + imm_org_o * imm_res_o * (1 - 0.5 * evasion))
+             (immune pressure on the cell)
+  Tags use a new RNG stream (90) and change nothing by themselves.
+
+4.2 Supply-cut and active-removal clearing rules
+  SUPPLY-CUT (kappa_s): SUPPLY-tagged dormant cells get an extra death hazard
+  kappa_s * dorm_clear_p, and their wake hazard is multiplied by
+  1 / (1 + kappa_s).
+  ACTIVE REMOVAL (kappa_r): every dormant cell gets an extra death hazard
+  kappa_r * dorm_clear_p * (1 - 0.5 * evasion).
+  Extra deaths are decided first (RNG stream 91), as a competing risk with the
+  engine's own dormant step. Both run beside the hold rule S*.
+
+4.3 Spatial frontier dynamics
+  Overt lesion growth, reseeding and signal come only from the rim:
+    A  = m - max(0, m^(1/3) - delta)^3
+    dm = g * A * (1 - phi)
+  where phi = 1 - (1 - phi_boundary)(1 - phi_competition): the organ-boundary
+  fraction of the rim (26 directions) and the fraction of the rim shell volume
+  occupied by other settled cells or lesions. Lesion physical radius =
+  (m / mass_K)^(1/3) x one voxel. No carrying capacity K (replaced by
+  geometry); no new caps.
+
+4.4 1/f neutral baseline
+  A neutral-drift null: rates pooled per cancer x sponge from BASE,
+  anatomy-only organ choice, stochastic logistic lesion drift, lesions persist
+  at >= 1 cell. Compared with BASE (well-mixed) and FRONTIER on overt and
+  cleared shares, dormant per tank, overt-count overdispersion, organ tropism
+  (total-variation distance from anatomy-only shares), dormant persistence,
+  early/late exit-hazard ratio, power spectral density (PSD) slope of the
+  active-cell census, and the lesion-size tail. A month-shuffled surrogate of
+  the PSD slope checks for batching or white-noise artifacts.
+
+
+====================================================================================================
+5. RESULTS BY ARM
+====================================================================================================
+
+Table 1. Arm outcomes (95% Wilson CIs; dormant/tank 95% normal CI).
+Source: data/arm_summary.csv.
+
+arm                     tanks        P(overt) [95% CI]  P(fully cleared) [95% CI]    P(reservoir) [95% CI]  dormant/tank [95% CI]
+----------------------  -----  -----------------------  -------------------------  -----------------------  ---------------------
+BASE                     1200  19.50% [17.36%, 21.84%]    51.75% [48.92%, 54.57%]  43.92% [41.13%, 46.74%]   0.959 [0.806, 1.112]
+FRONTIER                 1200  19.50% [17.36%, 21.84%]    51.75% [48.92%, 54.57%]  43.67% [40.89%, 46.49%]   0.902 [0.758, 1.047]
+FRONTIER_SSTAR           1200     0.00% [0.00%, 0.32%]    52.25% [49.42%, 55.06%]  47.75% [44.94%, 50.58%]   1.093 [0.939, 1.247]
+FRONTIER_SUPPLY_REMOVE   1200  17.42% [15.38%, 19.67%]    54.08% [51.26%, 56.89%]  41.42% [38.66%, 44.23%]   0.671 [0.566, 0.776]
+REMOVE                   1200  17.83% [15.77%, 20.10%]    53.50% [50.67%, 56.31%]  42.17% [39.40%, 44.98%]   0.747 [0.630, 0.863]
+SSTAR                    1200     0.00% [0.00%, 0.32%]    52.25% [49.42%, 55.06%]  47.75% [44.94%, 50.58%]   1.093 [0.939, 1.247]
+SSTAR_REMOVE             1200     0.00% [0.00%, 0.32%]    55.08% [52.26%, 57.88%]  44.92% [42.12%, 47.74%]   0.833 [0.715, 0.950]
+SSTAR_SUPPLY             1200     0.00% [0.00%, 0.32%]    52.83% [50.00%, 55.64%]  47.17% [44.36%, 50.00%]   1.007 [0.873, 1.141]
+SSTAR_SUPPLY_REMOVE      1200     0.00% [0.00%, 0.32%]    55.92% [53.09%, 58.70%]  44.08% [41.30%, 46.91%]   0.771 [0.663, 0.879]
+SUPPLY                   1200  18.92% [16.80%, 21.23%]    52.17% [49.34%, 54.98%]  43.50% [40.72%, 46.32%]   0.901 [0.761, 1.041]
+SUPPLY_REMOVE            1200  17.42% [15.38%, 19.67%]    54.08% [51.26%, 56.89%]  41.75% [38.99%, 44.56%]   0.713 [0.604, 0.823]
+
+Notes. Every arm with S* ends with 0.00% overt [0.00%, 0.32%]. The highest
+fully cleared share is SSTAR_SUPPLY_REMOVE at 55.92% [53.09%, 58.70%].
+FRONTIER_SSTAR is identical to SSTAR on every column of this table.
+FRONTIER is identical to BASE on overt and fully cleared.
+
+
+====================================================================================================
+6. CAUSE-TAGGED DORMANCY
+====================================================================================================
+
+Table 2. Dormancy cause tags: share of dormant cell-months, end-of-run counts,
+and extra deaths from the clearing rules, by tag (supply / arrest / immune).
+Source: data/arm_summary.csv.
+
+arm                     cell-months % supply/arrest/immune  end count supply/arrest/immune  end total  end % supply/arrest/immune  extra deaths supply/arrest/immune
+----------------------  ----------------------------------  ------------------------------  ---------  --------------------------  ---------------------------------
+BASE                                    21.4 / 58.6 / 20.0                 271 / 669 / 211       1151          23.5 / 58.1 / 18.3                          0 / 0 / 0
+FRONTIER                                21.1 / 58.7 / 20.2                 246 / 635 / 202       1083          22.7 / 58.6 / 18.7                          0 / 0 / 0
+FRONTIER_SSTAR                          23.5 / 54.0 / 22.5                 361 / 697 / 254       1312          27.5 / 53.1 / 19.4                          0 / 0 / 0
+FRONTIER_SUPPLY_REMOVE                  18.9 / 59.7 / 21.5                 158 / 472 / 175        805          19.6 / 58.6 / 21.7                     153 / 216 / 64
+REMOVE                                  19.4 / 59.5 / 21.0                 196 / 502 / 198        896          21.9 / 56.0 / 22.1                      65 / 228 / 66
+SSTAR                                   23.5 / 54.0 / 22.5                 361 / 697 / 254       1312          27.5 / 53.1 / 19.4                          0 / 0 / 0
+SSTAR_REMOVE                            21.8 / 54.9 / 23.4                 254 / 532 / 213        999          25.4 / 53.3 / 21.3                      90 / 261 / 86
+SSTAR_SUPPLY                            22.3 / 54.8 / 22.8                 316 / 656 / 236       1208          26.2 / 54.3 / 19.5                        139 / 0 / 0
+SSTAR_SUPPLY_REMOVE                     21.1 / 55.4 / 23.6                 227 / 491 / 207        925          24.5 / 53.1 / 22.4                     202 / 253 / 81
+SUPPLY                                  20.7 / 59.2 / 20.2                 246 / 633 / 202       1081          22.8 / 58.6 / 18.7                        109 / 0 / 0
+SUPPLY_REMOVE                           19.1 / 59.7 / 21.2                 177 / 488 / 191        856          20.7 / 57.0 / 22.3                     162 / 220 / 66
+
+Findings.
+  * At BASE, dormant cell-months were tagged 58.6% cell-cycle arrest, 21.4%
+    supply and 20.0% immune. At the end of the run, BASE dormant cells were
+    58.1% arrest, 23.5% supply and 18.3% immune (669 / 271 / 211 of 1,151).
+  * S* moves a little toward supply (23.5% of cell-months) and immune (22.5%)
+    because it holds cells longer in organs; arrest falls to 54.0%.
+  * In every arm, arrest-tagged cells are most of what is left (end share
+    53.1% to 58.6%).
+  * Supply-cut alone removes only supply-tagged cells (SUPPLY 109, SSTAR_SUPPLY
+    139 extra deaths, all supply-tagged). Active removal reaches all three tags
+    (REMOVE: 65 / 228 / 66).
+  * Tags change no outcome by themselves: BASE and SSTAR stay identical to the
+    forward run.
+
+
+====================================================================================================
+7. PAIRED DIFFERENCES VERSUS BASE
+====================================================================================================
+
+Table 3. Paired differences versus BASE (same seeds). Probabilities in
+percentage points; dormant per tank in cells. Source: data/paired_vs_base.csv.
+Seed-half values are in Appendix A.
+
+arm                                  dP(overt), points       dP(fully cleared), points           dP(reservoir), points              d dormant/tank, cells
+----------------------  ------------------------------  ------------------------------  ------------------------------  ---------------------------------
+FRONTIER                +0.00 [+0.00, +0.00] not stuck  +0.00 [+0.00, +0.00] not stuck  -0.25 [-0.62, +0.12] not stuck      -0.057 [-0.084, -0.029] stuck
+FRONTIER_SSTAR           -19.50 [-21.74, -17.26] stuck  +0.50 [-0.83, +1.83] not stuck      +3.83 [+2.37, +5.30] stuck      +0.134 [+0.046, +0.222] stuck
+FRONTIER_SUPPLY_REMOVE      -2.08 [-2.92, -1.24] stuck      +2.33 [+1.48, +3.19] stuck      -2.50 [-3.41, -1.59] stuck      -0.288 [-0.356, -0.221] stuck
+REMOVE                      -1.67 [-2.43, -0.91] stuck      +1.75 [+1.01, +2.49] stuck      -1.75 [-2.49, -1.01] stuck      -0.212 [-0.264, -0.161] stuck
+SSTAR                    -19.50 [-21.74, -17.26] stuck  +0.50 [-0.83, +1.83] not stuck      +3.83 [+2.37, +5.30] stuck      +0.134 [+0.046, +0.222] stuck
+SSTAR_REMOVE             -19.50 [-21.74, -17.26] stuck      +3.33 [+1.81, +4.85] stuck  +1.00 [-0.58, +2.58] not stuck      -0.127 [-0.221, -0.032] stuck
+SSTAR_SUPPLY             -19.50 [-21.74, -17.26] stuck  +1.08 [-0.31, +2.48] not stuck      +3.25 [+1.75, +4.75] stuck  +0.048 [-0.042, +0.137] not stuck
+SSTAR_SUPPLY_REMOVE      -19.50 [-21.74, -17.26] stuck      +4.17 [+2.60, +5.73] stuck  +0.17 [-1.47, +1.80] not stuck      -0.188 [-0.286, -0.091] stuck
+SUPPLY                      -0.58 [-1.07, -0.09] stuck      +0.42 [+0.05, +0.78] stuck      -0.42 [-0.78, -0.05] stuck      -0.058 [-0.092, -0.025] stuck
+SUPPLY_REMOVE               -2.08 [-2.92, -1.24] stuck      +2.33 [+1.48, +3.19] stuck      -2.17 [-3.02, -1.31] stuck      -0.246 [-0.308, -0.184] stuck
+
+Findings: holding versus clearing.
+  * S* alone: overt -19.50 [-21.74, -17.26] points (stuck); fully cleared
+    +0.50 [-0.83, +1.83] (not stuck); reservoir +3.83 [+2.37, +5.30] (stuck);
+    dormant per tank +0.13 [+0.05, +0.22] (stuck). That is hiding, not
+    clearing.
+  * Active removal alone: fully cleared +1.75 [+1.01, +2.49] (stuck); overt
+    -1.67 [-2.43, -0.91] (stuck); reservoir -1.75 (stuck).
+  * Supply-cut alone: fully cleared +0.42 [+0.05, +0.78] (stuck); overt
+    -0.58 [-1.07, -0.09] (stuck). Small but reliable.
+  * Supply-cut + removal: fully cleared +2.33 [+1.48, +3.19] (stuck).
+  * S* + removal: 0% overt; fully cleared +3.33 [+1.81, +4.85] (stuck);
+    reservoir +1.00 [-0.58, +2.58] (not stuck).
+  * S* + supply-cut: 0% overt; fully cleared +1.08 [-0.31, +2.48] (not stuck);
+    reservoir +3.25 (stuck).
+  * S* + supply-cut + removal: 0% overt; fully cleared +4.17 [+2.60, +5.73]
+    (stuck); reservoir +0.17 [-1.47, +1.80] (not stuck), back at the BASE
+    level; dormant per tank -0.19 [-0.29, -0.09] (stuck).
+
+
+====================================================================================================
+8. UNIVERSAL DECOMPOSITION
+====================================================================================================
+
+Table 4. Universal Decomposition R(C) = sum R(Ci) + R(I), versus BASE, paired
+per tank. Units: points for probabilities, cells for n_dormant.
+Source: data/universal_decomposition.csv.
+
+system                               outcome    R(C)                                         parts R(Ci)            R(I) [95% CI]  R(I) seed halves  stuck  parts-sum error
+--------------------------------  ----------  ------  --------------------------------------------------  -----------------------  ----------------  -----  ---------------
+S* x supply-cut                    overt_any  -19.50                     -19.50 + -0.58 (SSTAR | SUPPLY)     +0.58 [+0.09, +1.07]     +0.83 / +0.33    yes          0.0e+00
+S* x supply-cut                   eliminated   +1.08                      +0.50 + +0.42 (SSTAR | SUPPLY)     +0.17 [-0.16, +0.49]     +0.33 / +0.00     no          0.0e+00
+S* x supply-cut                    reservoir   +3.25                      +3.83 + -0.42 (SSTAR | SUPPLY)     -0.17 [-0.49, +0.16]     -0.50 / +0.17     no          0.0e+00
+S* x supply-cut                    n_dormant  +0.048                    +0.134 + -0.058 (SSTAR | SUPPLY)  -0.028 [-0.060, +0.003]   -0.007 / -0.050     no          0.0e+00
+S* x active-removal                overt_any  -19.50                     -19.50 + -1.67 (SSTAR | REMOVE)     +1.67 [+0.91, +2.43]     +2.17 / +1.17    yes          0.0e+00
+S* x active-removal               eliminated   +3.33                      +0.50 + +1.75 (SSTAR | REMOVE)     +1.08 [+0.27, +1.90]     +0.83 / +1.33    yes          0.0e+00
+S* x active-removal                reservoir   +1.00                      +3.83 + -1.75 (SSTAR | REMOVE)     -1.08 [-1.93, -0.24]     -1.00 / -1.17    yes          0.0e+00
+S* x active-removal                n_dormant  -0.127                    +0.134 + -0.212 (SSTAR | REMOVE)  -0.048 [-0.088, -0.009]   -0.025 / -0.072    yes          0.0e+00
+supply-cut x active-removal        overt_any   -2.08                     -0.58 + -1.67 (SUPPLY | REMOVE)     +0.17 [-0.35, +0.68]     +0.33 / +0.00     no          0.0e+00
+supply-cut x active-removal       eliminated   +2.33                     +0.42 + +1.75 (SUPPLY | REMOVE)     +0.17 [-0.23, +0.57]     +0.17 / +0.17     no          0.0e+00
+supply-cut x active-removal        reservoir   -2.17                     -0.42 + -1.75 (SUPPLY | REMOVE)     +0.00 [-0.46, +0.46]     -0.17 / +0.17     no          0.0e+00
+supply-cut x active-removal        n_dormant  -0.246                   -0.058 + -0.212 (SUPPLY | REMOVE)  +0.025 [-0.003, +0.053]   +0.017 / +0.033     no          0.0e+00
+frontier x S*                      overt_any  -19.50                   +0.00 + -19.50 (FRONTIER | SSTAR)     +0.00 [+0.00, +0.00]     +0.00 / +0.00     no          0.0e+00
+frontier x S*                     eliminated   +0.50                    +0.00 + +0.50 (FRONTIER | SSTAR)     +0.00 [+0.00, +0.00]     +0.00 / +0.00     no          0.0e+00
+frontier x S*                      reservoir   +3.83                    -0.25 + +3.83 (FRONTIER | SSTAR)     +0.25 [-0.12, +0.62]     +0.17 / +0.33     no          0.0e+00
+frontier x S*                      n_dormant  +0.134                  -0.057 + +0.134 (FRONTIER | SSTAR)  +0.057 [+0.029, +0.084]   +0.063 / +0.050    yes          0.0e+00
+frontier x (supply-cut+removal)    overt_any   -2.08            +0.00 + -2.08 (FRONTIER | SUPPLY_REMOVE)     +0.00 [+0.00, +0.00]     +0.00 / +0.00     no          0.0e+00
+frontier x (supply-cut+removal)   eliminated   +2.33            +0.00 + +2.33 (FRONTIER | SUPPLY_REMOVE)     +0.00 [+0.00, +0.00]     +0.00 / +0.00     no          0.0e+00
+frontier x (supply-cut+removal)    reservoir   -2.50            -0.25 + -2.17 (FRONTIER | SUPPLY_REMOVE)     -0.08 [-0.45, +0.28]     -0.33 / +0.17     no          0.0e+00
+frontier x (supply-cut+removal)    n_dormant  -0.288          -0.057 + -0.246 (FRONTIER | SUPPLY_REMOVE)  +0.014 [-0.009, +0.037]   +0.008 / +0.020     no          0.0e+00
+S* x supply-cut x active-removal   overt_any  -19.50    -19.50 + -0.58 + -1.67 (SSTAR | SUPPLY | REMOVE)     +2.25 [+1.19, +3.31]     +3.00 / +1.50    yes          0.0e+00
+S* x supply-cut x active-removal  eliminated   +4.17     +0.50 + +0.42 + +1.75 (SSTAR | SUPPLY | REMOVE)     +1.50 [+0.55, +2.45]     +1.33 / +1.67    yes          0.0e+00
+S* x supply-cut x active-removal   reservoir   +0.17     +3.83 + -0.42 + -1.75 (SSTAR | SUPPLY | REMOVE)     -1.50 [-2.50, -0.50]     -1.67 / -1.33    yes          0.0e+00
+S* x supply-cut x active-removal   n_dormant  -0.188  +0.134 + -0.058 + -0.212 (SSTAR | SUPPLY | REMOVE)  -0.052 [-0.110, +0.007]   -0.032 / -0.072     no          0.0e+00
+
+Findings.
+  * S* x active removal, clearance: R(C) = +3.33 = +0.50 (S*) + +1.75 (removal)
+    + R(I) = +1.08 [+0.27, +1.90] (stuck). On the reservoir, R(I) = -1.08
+    [-1.93, -0.24] (stuck). Holding cells in place lets removal reach them.
+  * S* x supply-cut x active removal, clearance: R(C) = +4.17 = +0.50 + +0.42
+    + +1.75 + R(I) = +1.50 [+0.55, +2.45] (stuck). On the reservoir,
+    R(I) = -1.50 [-2.50, -0.50] (stuck).
+  * S* x supply-cut, clearance: R(I) = +0.17 [-0.16, +0.49] (not stuck).
+  * Supply-cut x removal, clearance: R(I) = +0.17 [-0.23, +0.57] (not stuck):
+    additive.
+  * Frontier x S* and frontier x (supply-cut + removal): R(I) = 0.00 on overt
+    and clearance. Frontier x S* on dormant per tank: R(I) = +0.057
+    [+0.029, +0.084] cells (stuck), which cancels the frontier's own -0.057,
+    so FRONTIER_SSTAR matches SSTAR.
+  * The positive overt R(I) values for S* systems (+0.58, +1.67, +2.25) are a
+    floor effect, because S* already reaches 0% overt.
+  * Parts-sum check: R(C) - sum R(Ci) - R(I) = 0 in all 24 rows.
+
+
+====================================================================================================
+9. SPATIAL FRONTIER DYNAMICS
+====================================================================================================
+
+  * FRONTIER versus BASE: overt +0.00 [+0.00, +0.00] and fully cleared
+    +0.00 [+0.00, +0.00]; identical in every paired tank.
+  * Reservoir -0.25 [-0.62, +0.12] points (not stuck).
+  * Dormant per tank -0.057 [-0.084, -0.029] cells (stuck).
+  * Lesion-size tail heavier: Hill alpha 0.422 [0.400, 0.443] versus 0.565
+    [0.538, 0.590] for BASE.
+  * Overt-count overdispersion lower: 12.79 [8.95, 16.55] versus 18.74
+    [11.93, 24.97] (CIs overlap).
+  * FRONTIER_SUPPLY_REMOVE matches SUPPLY_REMOVE on overt and fully cleared.
+  * In this engine, lesion size feeds only signal and reseeding, so frontier
+    growth changes lesion-shape statistics but not the headline outcomes.
+
+
+====================================================================================================
+10. 1/F NEUTRAL BASELINE
+====================================================================================================
+
+Table 5. Neutral-baseline comparison (bootstrap 95% CIs over tanks).
+Source: data/results.json (neutral).
+
+metric                                 BASE (well-mixed)                FRONTIER            NEUTRAL null
+-------------------------------  -----------------------  ----------------------  ----------------------
+P(overt)                            0.195 [0.173, 0.221]    0.195 [0.171, 0.217]    0.182 [0.161, 0.208]
+P(fully cleared)                    0.517 [0.493, 0.545]    0.517 [0.491, 0.543]    0.686 [0.659, 0.709]
+dormant per tank                    0.959 [0.820, 1.103]    0.902 [0.768, 1.054]    0.596 [0.510, 0.672]
+overt-count overdispersion       18.744 [11.934, 24.973]  12.795 [8.948, 16.554]  10.617 [6.469, 14.866]
+organ TVD vs anatomy-only           0.512 [0.485, 0.558]    0.501 [0.473, 0.545]    0.053 [0.050, 0.165]
+dormant 24-month persistence        0.322 [0.283, 0.364]    0.343 [0.308, 0.376]    0.328 [0.286, 0.371]
+exit hazard ratio early/late        4.315 [3.639, 5.294]    4.097 [3.326, 4.837]    1.798 [1.595, 1.965]
+PSD slope beta                      1.348 [1.326, 1.391]    1.348 [1.310, 1.379]    1.428 [1.389, 1.455]
+lesion-size tail Hill alpha         0.565 [0.538, 0.590]    0.422 [0.400, 0.443]    0.561 [0.547, 0.577]
+PSD slope, shuffled surrogate                     -0.031                  -0.027                  -0.029
+lesion N(>=s) vs 1/s linear R^2                    0.676                   0.769                   0.564
+lesions pooled                                      1074                     927                     878
+
+Verdict.
+  Differ clearly from neutral drift:
+    - organ tropism: distance from anatomy-only shares 0.512 [0.485, 0.558]
+      (BASE) versus 0.053 [0.050, 0.165] (neutral)
+    - dormancy memory: exit hazard in months 1-12 versus later, 4.315
+      [3.639, 5.294] (BASE) versus 1.798 [1.595, 1.965] (neutral)
+    - persistence of the reservoir: the memoryless null fully clears 68.6%
+      [65.9%, 70.9%] versus 51.7% [49.3%, 54.5%] for BASE, with fewer dormant
+      cells per tank (0.596 versus 0.959)
+  Do not differ from neutral:
+    - temporal spectrum of the active-cell census: PSD slope beta 1.348
+      [1.326, 1.391] versus neutral 1.428 [1.389, 1.455], both roughly
+      1/f^1.4, from shedding and accumulation; the shuffled surrogate is about
+      0 (-0.031, -0.027, -0.029), so the slope is not a batching artifact
+    - well-mixed lesion-size tail: alpha 0.565 [0.538, 0.590] versus 0.561
+      [0.547, 0.577]
+  Undecided:
+    - overdispersion of overt counts is higher than neutral but the CIs overlap
+      (18.74 [11.93, 24.97] versus 10.62 [6.47, 14.87])
+  1/f law for lesion sizes:
+    - no arm's lesion sizes follow a 1/f law: the R^2 of N(>=s) versus 1/s is
+      0.56 to 0.77, far below the >= 0.98 that Williams et al. 2016 (Nature
+      Genetics) used for neutral tumours.
+  Dormant 24-month persistence is similar across all three (0.322, 0.343,
+  0.328).
+
+
+====================================================================================================
+11. BATCHING-ARTIFACT CHECK
+====================================================================================================
+
+100 BASE tanks (k < 10) were re-run with a different task split (chunk 1 instead of
+5, 3 workers instead of 8). End-state hashes were identical in
+100 of 100 tanks. The counter-based RNG makes results independent of how the
+work is split into batches.
+
+
+====================================================================================================
+12. PARAMETERS
+====================================================================================================
+
+Grounded / inherited (unchanged from the forward run):
+  all engine parameters (params_calibrated.json, organ_properties.json with
+  ICRP 89 masses/flows/pO2, bio couplings), S* = W/J 9, loop from month 1,
+  gate 0.65, dorm_clear_p, mass_growth, mass_K, reseed rate, niche slots,
+  wake_o2, imm_res, BIO.UPT_SHARE.
+
+Assumed / exploratory (new in this sandbox):
+  kappa_s = 1.0    supply-cut: extra death hazard = 1 x dorm_clear_p on
+                   SUPPLY-tagged cells; wake x 1/2
+  kappa_r = 1.0    active removal: extra death hazard = 1 x dorm_clear_p x
+                   (1 - 0.5 x evasion) on all dormant cells
+  cause-tag rule   attribution by three log-brakes (section 4.1)
+  frontier         rim thickness delta = 1 mass unit; lesion radius scale
+                   (m / mass_K)^(1/3) x one voxel;
+                   26-direction boundary probe
+  neutral null     rates pooled per cancer x sponge from BASE; anatomy-only
+                   organ choice; stochastic logistic lesion drift; lesions
+                   persist at >= 1 cell
+
+Design constants:
+  seeds per cancer type 120; tanks per arm 1200; arms 11; cancer types 5;
+  sponge OFF/ON.
+
+
+====================================================================================================
+13. READING THE RESULTS (SANDBOX PROPOSALS, NOT ADOPTED)
+====================================================================================================
+
+1. Cause-tagged dormancy. At BASE, dormant cell-months were tagged 58.6%
+   cell-cycle arrest, 21.4% supply and 20.0% immune. S* moves a little toward
+   supply (23.5%) and immune (22.5%) because it holds cells longer in organs.
+   In every arm, arrest-tagged cells are most of what is left. Tags change no
+   outcome by themselves: BASE and SSTAR stay identical to the forward run.
+2. Clearing rules beside holds. S* alone gave overt -19.50 points (stuck) with
+   no significant clearance gain (+0.50 [-0.83, +1.83], not stuck), and the
+   reservoir grew (+3.83, stuck). That is hiding, not clearing. Active removal
+   alone gave +1.75 [+1.01, +2.49] points cleared (stuck). Supply-cut alone
+   gave +0.42 [+0.05, +0.78] (stuck). Hold + supply-cut + removal gave
+   +4.17 [+2.60, +5.73] cleared (stuck) with 0% overt, and the reservoir went
+   back to BASE level (+0.17, not stuck).
+3. Universal Decomposition. S* x active removal has a positive cross-term on
+   clearance, R(I) = +1.08 [+0.27, +1.90] points (stuck). For the three-part
+   system, R(I) = +1.50 [+0.55, +2.45] (stuck). Holding cells in place lets
+   removal reach them. Supply-cut x removal is additive (R(I) = +0.17
+   [-0.23, +0.57]). The overt R(I) values for S* systems are a floor effect,
+   because S* already reaches 0%. The parts add back exactly in every row
+   (max error 0).
+4. Frontier growth. Overt and cleared were identical to BASE in every paired
+   tank (change 0.00). Dormant cells per tank fell by 0.06 [0.03, 0.08]
+   (stuck). The lesion-size distribution has a heavier tail (Hill alpha 0.42
+   [0.40, 0.44] versus 0.565 [0.54, 0.59]). In this engine, lesion size feeds
+   only signal and reseeding, so frontier growth changes lesion shape
+   statistics but not the headline outcomes.
+5. 1/f neutral baseline. These differ clearly from neutral drift:
+     - organ tropism: distance from anatomy-only shares 0.51 versus 0.05
+     - dormancy memory: exit hazard in months 1-12 versus later, 4.3
+       [3.6, 5.3] versus 1.8 [1.6, 2.0]
+     - persistence of the reservoir: the memoryless null clears 68.6%
+       versus 51.7%
+   These do not differ from neutral:
+     - temporal spectrum of the active-cell census (slope beta 1.35 versus
+       neutral 1.43, both roughly 1/f^1.4, from shedding and accumulation;
+       shuffled surrogate about 0, so it is not a batching artifact)
+     - well-mixed lesion-size tail (alpha 0.565 versus 0.561)
+   Overdispersion of overt counts is higher than neutral but the CIs overlap
+   (18.7 [11.9, 25.0] versus 10.6 [6.5, 14.9]). No arm's lesion sizes follow a
+   1/f law: the R^2 of N(>=s) versus 1/s is 0.56-0.77, far below the >= 0.98
+   that Williams et al. 2016 (Nature Genetics) used for neutral tumours.
+
+
+====================================================================================================
+14. CAVEATS AND LIMITATIONS
+====================================================================================================
+
+  * 1,200 paired tanks per arm, so arm-level Wilson CIs are about +/-2-3 points
+    (the forward run used 8,000). Paired contrasts are tighter.
+  * kappa_s = kappa_r = 1 is a single assumed dose with no dose ladder.
+  * The cause-tag rule is an attribution assumption.
+  * The frontier radius scale is assumed.
+  * The neutral null pools heterogeneous groups, which explains its early/late
+    hazard ratio of 1.8 instead of 1.
+  * S* is a model construct from the inverse run.
+  * These are sandbox proposals, not adopted into the main model without
+    explicit go-ahead.
+  * Speculative modeling only; no clinical claims.
+
+
+====================================================================================================
+15. REPRODUCIBILITY
+====================================================================================================
+
+  python3 code/run_sandbox.py <seeds_per_type> data/main_run.pkl 5 8
+  python3 code/analyze.py
+  python3 code/make_docs.py
+
+  The engine copy is not in the repository (see SKIPPED_FILES.md). Code,
+  parameters and summary data are in code/, params/ and data/.
+
+
+====================================================================================================
+16. GLOSSARY
+====================================================================================================
+
+  Tank           one simulated body with 7 organs and shared blood.
+  Paired seeds   every arm sees the same simulated tanks (same seeds).
+  95% CI         the range the true value very likely sits in.
+  Stuck          the 95% CI excludes 0 and both seed halves agree on the sign.
+  Overt          a visible (established) lesion.
+  Fully cleared  the tank ends with no cancer cells left.
+  Reservoir      the tank ends with at least one dormant or sponge-held cell.
+  Dormant        a sleeping cancer cell.
+  S*             the hold rule from the inverse run (W/J = 9).
+  R(I)           the interaction part in Universal Decomposition; 0 means the
+                 parts act independently.
+  1/f            a pattern where slow swings are bigger than fast ones.
+  PSD slope beta the slope of the power spectrum of the active-cell census.
+  Hill alpha     tail exponent of the lesion-size distribution.
+
+
+====================================================================================================
+APPENDIX A. PAIRED DIFFERENCES: SEED-HALF VALUES
+====================================================================================================
+
+Source: data/paired_vs_base.csv. Probabilities in points; n_dormant in cells.
+
+arm                        outcome  estimate  seed half 1  seed half 2  stuck
+----------------------  ----------  --------  -----------  -----------  -----
+FRONTIER                 overt_any     +0.00        +0.00        +0.00     no
+FRONTIER                eliminated     +0.00        +0.00        +0.00     no
+FRONTIER                 reservoir     -0.25        -0.17        -0.33     no
+FRONTIER                 n_dormant    -0.057       -0.063       -0.050    yes
+FRONTIER_SSTAR           overt_any    -19.50       -20.00       -19.00    yes
+FRONTIER_SSTAR          eliminated     +0.50        -0.33        +1.33     no
+FRONTIER_SSTAR           reservoir     +3.83        +4.83        +2.83    yes
+FRONTIER_SSTAR           n_dormant    +0.134       +0.137       +0.132    yes
+FRONTIER_SUPPLY_REMOVE   overt_any     -2.08        -2.67        -1.50    yes
+FRONTIER_SUPPLY_REMOVE  eliminated     +2.33        +2.67        +2.00    yes
+FRONTIER_SUPPLY_REMOVE   reservoir     -2.50        -2.83        -2.17    yes
+FRONTIER_SUPPLY_REMOVE   n_dormant    -0.288       -0.293       -0.283    yes
+REMOVE                   overt_any     -1.67        -2.17        -1.17    yes
+REMOVE                  eliminated     +1.75        +2.17        +1.33    yes
+REMOVE                   reservoir     -1.75        -2.00        -1.50    yes
+REMOVE                   n_dormant    -0.212       -0.207       -0.218    yes
+SSTAR                    overt_any    -19.50       -20.00       -19.00    yes
+SSTAR                   eliminated     +0.50        -0.33        +1.33     no
+SSTAR                    reservoir     +3.83        +4.83        +2.83    yes
+SSTAR                    n_dormant    +0.134       +0.137       +0.132    yes
+SSTAR_REMOVE             overt_any    -19.50       -20.00       -19.00    yes
+SSTAR_REMOVE            eliminated     +3.33        +2.67        +4.00    yes
+SSTAR_REMOVE             reservoir     +1.00        +1.83        +0.17     no
+SSTAR_REMOVE             n_dormant    -0.127       -0.095       -0.158    yes
+SSTAR_SUPPLY             overt_any    -19.50       -20.00       -19.00    yes
+SSTAR_SUPPLY            eliminated     +1.08        +0.33        +1.83     no
+SSTAR_SUPPLY             reservoir     +3.25        +4.17        +2.33    yes
+SSTAR_SUPPLY             n_dormant    +0.048       +0.082       +0.013     no
+SSTAR_SUPPLY_REMOVE      overt_any    -19.50       -20.00       -19.00    yes
+SSTAR_SUPPLY_REMOVE     eliminated     +4.17        +3.50        +4.83    yes
+SSTAR_SUPPLY_REMOVE      reservoir     +0.17        +1.00        -0.67     no
+SSTAR_SUPPLY_REMOVE      n_dormant    -0.188       -0.150       -0.227    yes
+SUPPLY                   overt_any     -0.58        -0.83        -0.33    yes
+SUPPLY                  eliminated     +0.42        +0.33        +0.50    yes
+SUPPLY                   reservoir     -0.42        -0.17        -0.67    yes
+SUPPLY                   n_dormant    -0.058       -0.048       -0.068    yes
+SUPPLY_REMOVE            overt_any     -2.08        -2.67        -1.50    yes
+SUPPLY_REMOVE           eliminated     +2.33        +2.67        +2.00    yes
+SUPPLY_REMOVE            reservoir     -2.17        -2.33        -2.00    yes
+SUPPLY_REMOVE            n_dormant    -0.246       -0.238       -0.253    yes
+
+
+====================================================================================================
+APPENDIX B. ARM DEFINITIONS
+====================================================================================================
+
+Source: params/arms.json. sstar {} = forward-run S* defaults (W/J = 9, loop
+from month 1). kappa_s, kappa_r and delta are ASSUMED exploratory values.
+
+  BASE                     sstar: off; additions: none
+  SSTAR                    sstar: on;  additions: none
+  SUPPLY                   sstar: off; additions: supply = 1
+  REMOVE                   sstar: off; additions: remove = 1
+  SUPPLY_REMOVE            sstar: off; additions: supply = 1, remove = 1
+  SSTAR_SUPPLY             sstar: on;  additions: supply = 1
+  SSTAR_REMOVE             sstar: on;  additions: remove = 1
+  SSTAR_SUPPLY_REMOVE      sstar: on;  additions: supply = 1, remove = 1
+  FRONTIER                 sstar: off; additions: frontier
+  FRONTIER_SSTAR           sstar: on;  additions: frontier
+  FRONTIER_SUPPLY_REMOVE   sstar: off; additions: frontier, supply = 1, remove = 1
+
+====================================================================================================
+End of paper. Speculative modeling only; no clinical claims.
+====================================================================================================
