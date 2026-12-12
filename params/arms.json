@@ -1,0 +1,82 @@
+{
+ "_note": "kappa_s, kappa_r, delta are ASSUMED exploratory values (sandbox). sstar {} = forward-run S* defaults (W/J=9, loop from month 1).",
+ "arms": [
+  {
+   "name": "BASE",
+   "sstar": null,
+   "add": {}
+  },
+  {
+   "name": "SSTAR",
+   "sstar": {},
+   "add": {}
+  },
+  {
+   "name": "SUPPLY",
+   "sstar": null,
+   "add": {
+    "supply": 1
+   }
+  },
+  {
+   "name": "REMOVE",
+   "sstar": null,
+   "add": {
+    "remove": 1
+   }
+  },
+  {
+   "name": "SUPPLY_REMOVE",
+   "sstar": null,
+   "add": {
+    "supply": 1,
+    "remove": 1
+   }
+  },
+  {
+   "name": "SSTAR_SUPPLY",
+   "sstar": {},
+   "add": {
+    "supply": 1
+   }
+  },
+  {
+   "name": "SSTAR_REMOVE",
+   "sstar": {},
+   "add": {
+    "remove": 1
+   }
+  },
+  {
+   "name": "SSTAR_SUPPLY_REMOVE",
+   "sstar": {},
+   "add": {
+    "supply": 1,
+    "remove": 1
+   }
+  },
+  {
+   "name": "FRONTIER",
+   "sstar": null,
+   "add": {
+    "frontier": true
+   }
+  },
+  {
+   "name": "FRONTIER_SSTAR",
+   "sstar": {},
+   "add": {
+    "frontier": true
+   }
+  },
+  {
+   "name": "FRONTIER_SUPPLY_REMOVE",
+   "sstar": null,
+   "add": {
+    "frontier": true,
+    "supply": 1,
+    "remove": 1
+   }
+  }
+ ]
+}
